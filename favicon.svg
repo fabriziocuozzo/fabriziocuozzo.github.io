@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="fccowork">
+  <rect width="64" height="64" rx="15" fill="#2f6fe4"/>
+  <g fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round">
+    <path d="M23 47V23c0-5.5 3.5-8 9-7M16 29h14"/>
+    <path d="M48.4 31.6a9 9 0 1 0 0 12.8"/>
+  </g>
+</svg>
