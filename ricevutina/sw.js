@@ -1,5 +1,5 @@
 /* Ricevutina v2.0 - service worker: rete prima, cache come riserva (uso offline) */
-var CACHE = 'ricevutina-v3';
+var CACHE = 'ricevutina-v4';
 var ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png', 'icon.svg'];
 
 self.addEventListener('install', function (e) {

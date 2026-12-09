@@ -16,9 +16,11 @@
  Ricevutina - scanner scontrini per nota spese (PWA, HTML singolo)
  Autore : Fabrizio Cuozzo
  Licenza: CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)
- Versione: v3.0 - 09/12/2026
+ Versione: v4.0 - 09/12/2026
 
  CHANGELOG
+ v4.0 - 09/12/2026 - Rilevamento angoli: la carta viene riconosciuta anche dal suo
+        colore (tinta), cosi non si confonde con strisce chiare del tavolo.
  v3.0 - 09/12/2026 - Rilevamento piu robusto su foto reali: separa lo scontrino
         (bianco) da tavoli colorati/riflessi tramite la saturazione.
  v2.0 - 09/12/2026 - Rilevamento angoli molto piu robusto (ombre sugli angoli,
@@ -109,7 +111,7 @@ textarea{padding:10px 12px;resize:none}
 </head>
 <body data-screen="home">
 
-<header class="top"><h1 id="ttl">Ricevutina</h1><span class="ver">v3.0</span></header>
+<header class="top"><h1 id="ttl">Ricevutina</h1><span class="ver">v4.0</span></header>
 
 <div class="main">
   <section id="s-home" class="screen active">
@@ -203,7 +205,7 @@ textarea{padding:10px 12px;resize:none}
 <script>
 (function(){
 'use strict';
-var VER='3.0';
+var VER='4.0';
 
 /* ---------- utilita ---------- */
 var $=function(s){return document.querySelector(s);};
@@ -505,11 +507,29 @@ function detect(c){
     for(j=0;j<n;j++)mk[j]=(sat[j]<=TT&&g[j]>0.5*g95)?1:0;
     if(border(mk)<0.6)cands.push(mk);
   });
+  /* colore del centro (di solito e la carta): maschera = simile a quel colore */
+  (function(){
+    var cx0=(w*0.44)|0,cx1=(w*0.56)|0,cy0=(hh*0.44)|0,cy1=(hh*0.56)|0,R=[],G=[],B=[],x,y,q;
+    for(y=cy0;y<cy1;y++)for(x=cx0;x<cx1;x++){q=(y*w+x)*4;R.push(d[q]);G.push(d[q+1]);B.push(d[q+2]);}
+    function md(a){a.sort(function(u,v){return u-v;});return a[a.length>>1];}
+    var r0=md(R),g0=md(G),b0=md(B);
+    [45,70].forEach(function(K){
+      var mk=new Uint8Array(n),j,c;
+      for(j=0;j<n;j++){c=Math.abs(d[j*4]-r0)+Math.abs(d[j*4+1]-g0)+Math.abs(d[j*4+2]-b0);mk[j]=c<K?1:0;}
+      if(border(mk)<0.6)cands.push(mk);
+    });
+    /* solo tinta (ignora la luminosita: regge ombre e sfumature sulla carta) */
+    [14,24].forEach(function(K){
+      var mk=new Uint8Array(n),j,c;
+      for(j=0;j<n;j++){c=Math.abs((d[j*4+2]-d[j*4])-(b0-r0))+Math.abs((d[j*4+1]-d[j*4])-(g0-r0));mk[j]=(c<K&&g[j]>0.45*g95)?1:0;}
+      if(border(mk)<0.6)cands.push(mk);
+    });
+  })();
   var best=null;
   cands.forEach(function(m){
     var r=maskQuad(m,w,hh);
     if(r&&r.afrac>0.08&&r.afrac<0.97&&r.qfrac<0.99&&r.fill>0.7){
-      r.es=edgeMin(r.quad,d,w,hh);r.score=r.es*r.fill*r.fill;
+      r.es=edgeMin(r.quad,d,w,hh);r.score=r.es*r.fill*r.fill*Math.sqrt(r.afrac);
       if(!best||r.score>best.score)best=r;
     }
   });
@@ -860,7 +880,9 @@ function subHelp(){
     h('p',{class:'mut',text:'Tutto resta sul telefono: nessuna foto viene inviata a server. L\'app funziona anche senza rete dopo il primo caricamento. Per averla come app: dal menu del browser scegli Aggiungi a schermata Home.'})]);
 }
 function subChange(){
-  openSub('Changelog',[h('p',null,h('b',{text:'v3.0 - 09/12/2026'})),
+  openSub('Changelog',[h('p',null,h('b',{text:'v4.0 - 09/12/2026'})),
+    h('ul',null,h('li',{text:'Angoli piu precisi quando il tavolo ha zone chiare vicino allo scontrino: la carta e riconosciuta anche dal colore.'})),
+    h('p',null,h('b',{text:'v3.0 - 09/12/2026'})),
     h('ul',null,h('li',{text:'Angoli piu precisi su foto reali: scontrino bianco su tavolo colorato o con riflessi.'})),
     h('p',null,h('b',{text:'v2.0 - 09/12/2026'})),
     h('ul',null,h('li',{text:'Rilevamento degli angoli molto piu preciso: regge ombre, prospettiva e carta ondulata.'}),
