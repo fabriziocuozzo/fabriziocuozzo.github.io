@@ -1,0 +1,16 @@
+/* veste VYRN: barra, copertina e piè di pagina (vyrn.html e filo.html) */
+.vy-top{position:sticky;top:0;z-index:10;background:#111820;color:#e4e9ed}
+.vy-top .in{max-width:1080px;margin:auto;padding:0 22px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vy-top .lock{display:flex;align-items:center;gap:12px}
+.vy-top .v{height:24px}.vy-top .w{height:13px}
+.vy-top nav{display:flex;gap:4px}
+.vy-top nav a{padding:7px 13px;border-radius:99px;font-size:.9rem;font-weight:600;color:#a9b7c4;white-space:nowrap}
+.vy-top nav a.on{background:#263746;color:#fff}
+.hero{position:relative;background:#111820;color:#e4e9ed;text-align:center;padding:76px 22px 84px;overflow:hidden}
+.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.4}
+.hero>div{position:relative}
+.hero .payoff{margin:22px 0 0;font-size:.86rem;letter-spacing:.34em;text-transform:uppercase;color:#80b8d5}
+.hero .txt{max-width:520px;margin:22px auto 0;font-size:1.02rem;color:#c5d0da}
+.vy-foot{margin-top:72px;background:#111820;color:#a9b7c4;padding:30px 22px 38px;font-size:.9rem;text-align:center;border:0}
+.vy-foot a{color:#e4e9ed;font-weight:600}
+@media(max-width:520px){.vy-top .w{display:none}.vy-top nav{gap:0}.vy-top nav a{padding:7px 9px;font-size:.82rem}.hero{padding:52px 18px 60px}}
