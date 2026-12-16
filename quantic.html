@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quantic · Fabrizio Cuozzo</title><meta name="description" content="Quantic: produzione e pickup dei report STAR. Confronta due fotografie dello stesso report e vedi gli scostamenti per giorno, settimana, mese e segmento."><meta property="og:title" content="Quantic · Beyond the numbers. Into the delta."><meta property="og:description" content="Dai report STAR alla produzione e al pickup: due fotografie a confronto, con gli scostamenti per periodo e per segmento, e la stampa in A4 orizzontale."><meta property="og:image" content="https://fccowork.it/immagini/quantic-dashboard.jpg"><link rel="icon" href="vyrn-logo/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+<style>
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:6px 0 34px}
+.cta{display:inline-block;background:var(--blue);color:#fff;font-weight:800;padding:13px 26px;border-radius:99px;transition:transform .2s,box-shadow .2s}
+.cta:hover{transform:translateY(-2px);box-shadow:0 14px 26px -14px rgba(27,79,216,.7)}
+.ghost{font-weight:700;color:var(--mut);padding:13px 6px}
+figure.shot{margin:0 0 54px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:0 22px 40px -28px rgba(13,21,48,.45)}
+figure.shot img{display:block;width:100%;height:auto;border-radius:calc(var(--r) - 8px)}
+figure.shot figcaption{color:var(--mut);font-size:.92rem;padding:12px 8px 4px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 54px}
+.duo figure.shot{margin:0}
+@media(max-width:760px){.duo{grid-template-columns:1fr}}
+h2{font-size:clamp(1.5rem,3.4vw,2.1rem);letter-spacing:-.03em;line-height:1.15;margin:0 0 12px}
+.sec{margin:0 0 54px}
+.sec p.t{color:var(--mut);max-width:720px;font-size:1.08rem}
+.feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-top:22px}
+.feat div{border-radius:var(--r);padding:24px;border:1px solid rgba(13,21,48,.08)}
+.feat i{font-style:normal;font-size:1.9rem;display:block;margin-bottom:6px}
+.feat h3{font-size:1.1rem;letter-spacing:-.02em;font-weight:800;margin-bottom:4px}
+.feat p{color:var(--mut);font-size:.96rem}
+.safe{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.safe ul{margin:12px 0 0 20px;color:var(--mut)}
+.safe li{margin:5px 0}
+.safe a{color:var(--blue);font-weight:700}
+.end{text-align:center;margin:60px 0 0}
+.end p{color:var(--mut);margin:6px 0 20px}
+.demo-note{display:inline-block;background:#80b8d5;color:#111820;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:99px;margin:0 0 10px}
+</style><style>.nav .brand,.sitenav .brand{display:flex;align-items:center;gap:10px;line-height:1.15;white-space:nowrap}.brand img{flex:none;width:34px;height:34px}.brand small{display:block;font-size:.76rem;font-weight:600;letter-spacing:.01em;opacity:.6}@media(max-width:440px){.nav .brand,.sitenav .brand{font-size:1rem;gap:8px}.nav .wrap,.sitenav .in{padding-left:14px;padding-right:14px}.nav nav,.sitenav nav{gap:0}.nav nav a,.sitenav nav a{padding-left:8px;padding-right:8px;font-size:.88rem;white-space:nowrap}}</style><link rel="stylesheet" href="vyrn.css">
+<style>
+:root{--blue:#263746;--p-blue:#fff;--p-lav:#fff;--p-sage:#fff;--r:12px}
+.cta{border-radius:9px}.cta:hover{box-shadow:0 14px 26px -14px rgba(17,24,32,.7)}
+.feat div{background:#fff;border-top:2px solid #80b8d5}
+.hero .lockup{display:flex;align-items:center;justify-content:center;gap:16px;margin:0}
+.hero .lockup img{height:30px}
+.hero .lockup span{font-size:2rem;font-weight:300;letter-spacing:.32em;text-transform:uppercase;color:#80b8d5}
+.hero .hero-actions{justify-content:center;margin:26px 0 0}
+.hero .cta{background:#e4e9ed;color:#111820}
+.hero .ghost{color:#c5d0da}
+.page{padding-top:44px}
+</style>
+</head><body><div class="bar" id="bar"></div><header class="vy-top"><div class="in">
+  <a class="lock" href="vyrn.html"><img class="v" src="vyrn-logo/vyrn-v-chiaro.svg" alt="VYRN"><img class="w" src="vyrn-logo/vyrn-scritta-chiaro.svg" alt=""></a>
+  <nav><a href="index.html">Chi sono</a><a href="cv.html">CV</a><a href="app.html">App</a><a href="vyrn.html" class="on">VYRN</a></nav>
+</div></header>
+
+<div class="hero"><img class="bg" src="vyrn-logo/vyrn-sfondo-filo-di-luce.svg" alt=""><div>
+<h1 class="lockup"><img src="vyrn-logo/vyrn-scritta-chiaro.svg" alt="VYRN"><span>Quantic</span></h1>
+<p class="txt">Beyond the numbers. Into the delta. Produzione e pickup dei tuoi report STAR: due fotografie a confronto, con tutti gli scostamenti.</p>
+<div class="hero-actions"><a class="cta" href="quantic-demo.html">Prova la demo →</a><a class="ghost" href="vyrn.html">← Le app VYRN</a></div>
+</div></div>
+<main class="wrap page">
+
+<figure class="shot"><span class="demo-note">Dati dimostrativi inventati</span><img src="immagini/quantic-dashboard.jpg" alt="La dashboard di Quantic con ricavi, room night, ADR e occupazione" width="800" height="501"><figcaption>La dashboard di produzione: ricavi, room night, ADR, RevPAR e occupazione, calcolati dal file più recente. Struttura e numeri di questa pagina sono inventati.</figcaption></figure>
+
+<section class="sec"><h2>A cosa serve</h2><p class="t">Hai l'export del STAR Report e vuoi capire come sta andando la vendita? Quantic lo legge, lo trasforma in cifre e grafici e, se gli dai anche un'estrazione di qualche giorno prima, ti dice cosa è cambiato nel frattempo: il pickup. Per data, settimana, mese e per ogni segmento: tipologia, mercato, canale, camera, tariffa, nazione e agenzia.</p></section>
+
+<section class="sec"><h2>Cosa puoi fare</h2>
+<div class="feat">
+<div><i>▦</i><h3>Produzione a colpo d'occhio</h3><p>Ricavi, room night, ADR, RevPAR, occupazione, durata del soggiorno: una dashboard e una pagina per ogni tipo di segmento, con i filtri che cambi al volo.</p></div>
+<div><i>Δ</i><h3>Pickup tra due fotografie</h3><p>Carichi due volte lo stesso report, a distanza di giorni. Quantic calcola da solo le differenze e ti mostra cosa è stato venduto, cancellato o cambiato nel frattempo.</p></div>
+<div><i>↗</i><h3>Per giorno, settimana, mese</h3><p>Scegli il periodo con cui guardare gli scostamenti e aprilo nei segmenti. Ogni riga si spacchetta: un mese diventa i suoi canali, un canale diventa i suoi mesi.</p></div>
+<div><i>⇄</i><h3>Chi è vecchio, chi è nuovo</h3><p>L'ordine delle due fotografie lo decide la data di elaborazione del file, letta dalle sue proprietà, non il nome. Se serve, un clic inverte.</p></div>
+<div><i>⎙</i><h3>Stampa in A4 orizzontale</h3><p>Ogni pagina esce su un foglio A4 orizzontale, grafici compresi. In più c'è il riepilogo generale: tutte le pagine che scegli, con un indice in testa.</p></div>
+<div><i>⬇</i><h3>Esporta in CSV</h3><p>Gli scostamenti per periodo e per segmento si scaricano in un file da aprire con Excel, con i totali già calcolati.</p></div>
+</div></section>
+
+<figure class="shot"><span class="demo-note">Dati dimostrativi inventati</span><img src="immagini/quantic-pickup.jpg" alt="Pickup per mese: scostamenti di room night, ricavi e ADR tra le due fotografie" width="800" height="501" loading="lazy"><figcaption>Il pickup per mese: in verde ciò che è stato venduto in più tra la fotografia precedente e quella recente, con i totali sotto. Le righe senza variazioni restano fuori dalla stampa.</figcaption></figure>
+
+<div class="duo">
+<figure class="shot"><span class="demo-note">Dati dimostrativi</span><img src="immagini/quantic-segmenti.jpg" alt="Scostamenti per segmento di canale, con possibilità di aprire ogni riga per mese" width="800" height="501" loading="lazy"><figcaption>Per segmento: qui i canali di vendita. Un clic apre una riga e la divide per giorno, settimana o mese.</figcaption></figure>
+<figure class="shot"><span class="demo-note">Dati dimostrativi</span><img src="immagini/quantic-calendario.jpg" alt="Demand Calendar: occupazione giorno per giorno su tutto l'anno" width="800" height="501" loading="lazy"><figcaption>Il Demand Calendar: l'occupazione di ogni giorno dell'anno, dai mesi vuoti ai picchi di agosto.</figcaption></figure>
+</div>
+
+<section class="sec"><h2>Da stampare, davvero</h2><p class="t">Ogni schermata ha il suo foglio: A4 orizzontale, con testata, periodo, filtri attivi, file usati e data di stampa. Il riepilogo generale mette insieme tutte le pagine in un colpo solo e le adatta al foglio, per portarle in riunione o salvarle in PDF.</p></section>
+
+<figure class="shot"><span class="demo-note">Dati dimostrativi inventati</span><img src="immagini/quantic-stampa.jpg" alt="Una pagina stampata in A4 orizzontale con testata, indicatori e grafici" width="800" height="501" loading="lazy"><figcaption>Una pagina del riepilogo, come esce in A4 orizzontale.</figcaption></figure>
+
+<section class="sec"><h2>I tuoi dati restano tuoi</h2>
+<div class="safe"><p>Quantic lavora interamente nel tuo browser.</p>
+<ul><li>I file STAR Report vengono letti sul tuo computer: <b>non vengono caricati da nessuna parte</b>.</li>
+<li>Nessun account da creare e nessun servizio online a cui dare i dati.</li>
+<li>Legge i file <b>.txt</b> tab-delimited e i file <b>Excel</b> con un foglio chiamato <b>dbase</b>.</li>
+<li>La demo che trovi qui usa solo dati <b>inventati</b>: la struttura «Aurora Lago Resort» non esiste.</li></ul></div></section>
+
+<div class="end"><h2>Provalo con i dati di esempio</h2><p>Si apre subito, senza caricare niente: due report inventati, già pronti per esplorare produzione e pickup.</p><a class="cta" href="quantic-demo.html">Prova la demo →</a>
+<p style="margin-top:22px">Lo vuoi usare sui tuoi report? <a href="mailto:fabriziocuozzo@gmail.com?subject=QUANTIC%20-%20richiesta%20informazioni" style="color:var(--blue);font-weight:700">Richiedi informazioni</a></p></div>
+</main>
+<footer class="vy-foot">VYRN &middot; Technology without boundaries. &middot; Fabrizio Cuozzo &middot; <a href="mailto:fabriziocuozzo@gmail.com">fabriziocuozzo@gmail.com</a> &middot; 2026</footer>
+<script>addEventListener("scroll",()=>{const h=document.documentElement;document.getElementById("bar").style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%"},{passive:true});</script>
+</body></html>
