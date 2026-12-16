@@ -724,7 +724,7 @@ let pivotConfig = {
   rowDim: 'mo', colDim: 'yr',
   subRowDim: '', rowFilter: '',
   metrics: ['rv', 'rn', 'adr'],
-  heatmap: true, sortRows: 'rv_desc', maxRows: 50
+  heatmap: true, sortRows: 'key_asc', maxRows: 50
 };
 let pivotRowExpanded = new Set();
 let natSeasonMetric = 'rv', natSeasonNorm = 'col', natSeasonTopN = 15;
@@ -1512,6 +1512,8 @@ function renderCustomPivot(){
       <div class="pcfg-group">
         <label class="pcfg-label">Ordina righe</label>
         <select class="pcfg-select" id="pSort">
+          <option value="key_asc"${pivotConfig.sortRows==='key_asc'?' selected':''}>Naturale (Gen → Dic, 1 → 53, A → Z)</option>
+          <option value="key_desc"${pivotConfig.sortRows==='key_desc'?' selected':''}>Naturale inverso (Dic → Gen)</option>
           <option value="rv_desc"${pivotConfig.sortRows==='rv_desc'?' selected':''}>Ricavi ↓</option>
           <option value="rv_asc"${pivotConfig.sortRows==='rv_asc'?' selected':''}>Ricavi ↑</option>
           <option value="label_asc"${pivotConfig.sortRows==='label_asc'?' selected':''}>A → Z</option>
@@ -1588,7 +1590,11 @@ function drawPivotTable(rows){
 
   // sort
   let sorted = [...filtered];
-  if      (sortRows === 'rv_desc')    sorted.sort((a,b) => b.rowTotal.rv - a.rowTotal.rv);
+  const natKey = e => rowDef.sort === 'num' ? parseFloat(e.rk) : e.dl.toLowerCase();
+  const natCmp = (a,b) => { const x = natKey(a), y = natKey(b); return (typeof x === 'number') ? (x - y) : String(x).localeCompare(String(y), 'it'); };
+  if      (sortRows === 'key_asc')    sorted.sort(natCmp);
+  else if (sortRows === 'key_desc')   sorted.sort((a,b) => natCmp(b,a));
+  else if (sortRows === 'rv_desc')    sorted.sort((a,b) => b.rowTotal.rv - a.rowTotal.rv);
   else if (sortRows === 'rv_asc')     sorted.sort((a,b) => a.rowTotal.rv - b.rowTotal.rv);
   else if (sortRows === 'label_asc')  sorted.sort((a,b) => a.dl.localeCompare(b.dl,'it'));
   else if (sortRows === 'label_desc') sorted.sort((a,b) => b.dl.localeCompare(a.dl,'it'));
