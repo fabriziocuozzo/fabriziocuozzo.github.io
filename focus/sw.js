@@ -1,5 +1,5 @@
 /* VYRN FOCUS - service worker: rete prima, copia locale come riserva (uso senza connessione) */
-var CACHE = 'focus-v1.0-4';
+var CACHE = 'focus-v1.0-5';
 var ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 
 self.addEventListener('install', function (e) {

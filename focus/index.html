@@ -129,8 +129,8 @@ button.breath{padding:14px 8px;justify-content:space-between;text-align:center}
 .sw[aria-checked="true"] i{left:calc(100% - 29px);background:var(--accento)}
 .water{flex:1;border-radius:28px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:var(--surf)}
 .water b{font-size:12px;line-height:1.2;display:block}
-.water select,.water .done{width:100%;height:32px;border:0;border-radius:16px;font:inherit;font-size:12px;font-weight:700;color:var(--txt);background:var(--well);padding:0 8px;cursor:pointer}
-.water select option{background:var(--surf)}
+.dnd select,.water select,.water .done{width:100%;height:32px;border:0;border-radius:16px;font:inherit;font-size:12px;font-weight:700;color:var(--txt);background:var(--well);padding:0 8px;cursor:pointer}
+.dnd select option,.water select option{background:var(--surf)}
 .water.due{outline:2px solid var(--accento)}
 .water.due .sub{color:var(--accento-txt);font-weight:700}
 .water .done{background:var(--surf);color:var(--accento-txt)}
@@ -199,7 +199,7 @@ dialog::backdrop{background:var(--overlay)}
 .zenx{display:none}
 .dnd,.water,.amb,.eye,.links,button.breath{border-radius:28px;background:var(--surf);padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:8px;min-width:0;min-height:0}
 .dnd b,.water b,.amb b,.eye b,.links b{font-size:14px;line-height:1.2;display:block}
-.dnd .sw,.eye .sw,.water select,.water .done{max-width:160px}
+.dnd .sw,.eye .sw,.dnd select,.water select,.water .done{max-width:160px}
 .eye.due{outline:2px solid var(--accento)}
 .eye.due .sub{color:var(--accento-txt);font-weight:700}
 .eye .count{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -302,9 +302,6 @@ body.zen .zenx{display:block;height:44px;padding:0 22px;border-radius:22px;backg
         <b><span id="sess">S.01</span><i id="mode">FOCUS</i></b>
       </div>
       <div class="btns">
-        <button class="round soft press" id="btnMute" aria-label="Silenzia notifiche" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 4 1 6 2 7H4c1-1 2-3 2-7z"/><path d="M10 19a2 2 0 0 0 4 0"/><path id="muteSlash" d="M3 3l18 18"/></svg>
-        </button>
         <button class="round soft press" id="btnList" aria-label="Elenco blocchi">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h16M4 18h8"/></svg>
         </button>
@@ -340,8 +337,9 @@ body.zen .zenx{display:block;height:44px;padding:0 22px;border-radius:22px;backg
 
   <section class="wid">
     <div class="dnd raised">
-      <div><b>Non disturbare</b><span class="sub" id="dndTxt">fino alle 22:00</span></div>
-      <button class="sw inset" id="btnDnd" role="switch" aria-checked="true" aria-label="Non disturbare"><i class="soft"></i></button>
+      <div><b>Non disturbare</b><span class="sub" id="dndTxt">disattivato</span></div>
+      <select class="inset" id="dndSel" aria-label="Non disturbare fino a"></select>
+      <button class="sw inset" id="btnDnd" role="switch" aria-checked="false" aria-label="Non disturbare"><i class="soft"></i></button>
     </div>
 
     <div class="water raised" id="waterCard">
@@ -462,7 +460,7 @@ const CIRC = 527.8;
 const PRESETS = [15, 25, 50];
 
 /* ===== stato ===== */
-const defaults = { theme: 'auto', total: 1500, vol: 64, dnd: true, muted: false, log: [], goal: '', tasks: [], dist: [], waterEvery: 0, waterNext: 0, waterDue: false, ideas: [], links: [], eyeOn: false, eyeNext: 0 };
+const defaults = { theme: 'auto', total: 1500, vol: 64, quiet: false, quietUntil: 0, log: [], goal: '', tasks: [], dist: [], waterEvery: 0, waterNext: 0, waterDue: false, ideas: [], links: [], eyeOn: false, eyeNext: 0 };
 let S = Object.assign({}, defaults);
 try { Object.assign(S, JSON.parse(localStorage.getItem(CONFIG.chiave) || '{}')); } catch (e) {}
 S.log = Array.isArray(S.log) ? S.log : [];
@@ -504,7 +502,7 @@ function audio() {
   return ctx;
 }
 function beep() {
-  if (S.muted) return;
+  if (S.quiet) return;
   const c = audio(); if (!c) return;
   [660, 880].forEach((f, i) => {
     const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * .25;
@@ -581,11 +579,7 @@ function renderState() {
   $('ambPct').textContent = S.vol + '%'; $('btnAmb').setAttribute('aria-valuenow', S.vol);
   $('ambBar').style.height = S.vol + '%';
   player.volume = S.vol / 100;
-  $('btnDnd').setAttribute('aria-checked', String(S.dnd));
-  $('dndTxt').textContent = S.dnd ? 'fino alle 22:00' : 'disattivato';
-  $('btnMute').setAttribute('aria-pressed', String(S.muted));
-  $('muteSlash').style.display = S.muted ? '' : 'none';
-  $('btnMute').setAttribute('aria-label', S.muted ? 'Riattiva notifiche' : 'Silenzia notifiche');
+  renderDnd();
   $('goalIn').value = S.goal;
   renderLists(); renderWater(); renderEye(); renderLinks();
 }
@@ -677,10 +671,28 @@ function renderEye() {
 function eyeTick() {
   if (!S.eyeOn) return;
   const now = Date.now();
-  if (!eyeEnd && now >= S.eyeNext) { eyeEnd = now + EYE_REST; beep(); toast('Occhi: guarda a 6 metri per 20 secondi'); }
+  if (!eyeEnd && now >= S.eyeNext) { eyeEnd = now + EYE_REST; beep(); notify('Occhi: guarda a 6 metri per 20 secondi'); }
   else if (eyeEnd && now >= eyeEnd) { eyeEnd = 0; S.eyeNext = now + EYE_EVERY; save(); beep(); }
   renderEye();
 }
+
+/* ===== non disturbare: zittisce beep e messaggi di FOCUS ===== */
+const hhmm = (t) => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+function fillDnd() {
+  const sel = $('dndSel'), half = 1800000, opts = [new Option('Fine focus', '0')];
+  let t = Math.ceil((Date.now() + 60000) / half) * half;
+  for (let i = 0; i < 24; i++, t += half) opts.push(new Option('Alle ' + hhmm(t), String(t)));
+  if (S.quietUntil && !opts.some((o) => +o.value === S.quietUntil)) opts.splice(1, 0, new Option('Alle ' + hhmm(S.quietUntil), String(S.quietUntil)));
+  sel.replaceChildren(...opts); sel.value = String(S.quietUntil);
+}
+function renderDnd() {
+  $('btnDnd').setAttribute('aria-checked', String(S.quiet));
+  $('dndTxt').textContent = !S.quiet ? 'disattivato' : S.quietUntil ? 'fino alle ' + hhmm(S.quietUntil) : 'fino a fine focus';
+  fillDnd();
+}
+function dndOff() { S.quiet = false; S.quietUntil = 0; save(); renderDnd(); }
+function dndTick() { if (S.quiet && S.quietUntil && Date.now() >= S.quietUntil) dndOff(); }
+function notify(msg) { if (!S.quiet) toast(msg); }
 
 /* ===== acqua e postura ===== */
 function renderWater() {
@@ -693,7 +705,7 @@ function renderWater() {
 function waterSchedule() { S.waterDue = false; S.waterNext = S.waterEvery ? Date.now() + S.waterEvery * 60000 : 0; save(); renderWater(); }
 function waterTick() {
   if (!S.waterEvery || S.waterDue) return;
-  if (Date.now() >= S.waterNext) { S.waterDue = true; save(); beep(); toast('Bevi un po’ d’acqua e raddrizza la schiena'); }
+  if (Date.now() >= S.waterNext) { S.waterDue = true; save(); beep(); notify('Bevi un po’ d’acqua e raddrizza la schiena'); }
   renderWater();
 }
 function renderDate() {
@@ -707,8 +719,9 @@ function complete() {
   running = false; left = 0;
   const now = new Date(), k = dayKey(now);
   S.log.push({ ts: now.getTime(), day: k, min: Math.round(S.total / 60), goal: S.goal.trim() });
-  S.log = S.log.slice(-300); S.goal = ''; save(); renderState(); beep();
-  toast('Blocco completato');
+  S.log = S.log.slice(-300); S.goal = ''; save(); renderState(); if (!S.quietUntil && S.quiet) dndOff();
+  beep();
+  notify('Blocco completato');
 }
 $('btnGo').onclick = () => {
   if (running) { running = false; left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000)); }
@@ -724,7 +737,7 @@ setInterval(() => {
     if (left === 0) complete();
     render();
   }
-  renderDate(); waterTick(); eyeTick();
+  dndTick(); renderDate(); waterTick(); eyeTick();
 }, 250);
 
 /* ===== volume: slider trascinabile (su = alza, giù = abbassa) ===== */
@@ -791,8 +804,9 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('zen')) setZen(false); });
 document.querySelectorAll('[data-snd]').forEach((b) => b.onclick = () => toggleSound(b.dataset.snd));
 $('btnNext').onclick = () => startSound('lofi');
-$('btnDnd').onclick = () => { S.dnd = !S.dnd; save(); renderState(); };
-$('btnMute').onclick = () => { S.muted = !S.muted; save(); renderState(); };
+$('btnDnd').onclick = () => { S.quiet = !S.quiet; if (S.quietUntil && S.quietUntil <= Date.now()) S.quietUntil = 0; save(); renderDnd(); };
+$('dndSel').onchange = (e) => { S.quietUntil = +e.target.value; S.quiet = true; save(); renderDnd(); };
+$('dndSel').onfocus = fillDnd;
 
 /* respirazione 4-7-8, 6 cicli */
 const PH = [['Inspira', 4, 1.15], ['Trattieni', 7, 1.15], ['Espira', 8, .7]];
@@ -815,7 +829,7 @@ $('btnBreath').onclick = () => {
   bTimer = setInterval(() => {
     if (++bSec >= PH[bPh][1]) {
       bSec = 0; bPh++;
-      if (bPh > 2) { bPh = 0; bCycle++; if (bCycle > 6) { breathStop(); toast('Respirazione completata'); return; } }
+      if (bPh > 2) { bPh = 0; bCycle++; if (bCycle > 6) { breathStop(); notify('Respirazione completata'); return; } }
       breathPhase();
     }
   }, 1000);
@@ -858,7 +872,7 @@ $('fileImport').onchange = (e) => {
       S.theme = ['light', 'dark', 'auto'].includes(d.theme) ? d.theme : S.theme;
       S.total = Math.min(Math.max(60, +d.total || S.total), 6 * 3600);
       S.vol = Math.min(Math.max(0, +d.vol || 0), 100);
-      S.dnd = !!d.dnd; S.muted = !!d.muted;
+      S.quiet = !!d.quiet; S.quietUntil = +d.quietUntil || 0;
       S.goal = String(d.goal || '').slice(0, 120);
       S.tasks = (Array.isArray(d.tasks) ? d.tasks : []).filter((x) => x && x.t).map((x) => ({ t: String(x.t).slice(0, 120), done: !!x.done }));
       S.dist = (Array.isArray(d.dist) ? d.dist : []).filter((x) => x && x.t).map((x) => ({ t: String(x.t).slice(0, 200), ts: +x.ts || Date.now() }));
