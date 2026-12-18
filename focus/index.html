@@ -969,21 +969,20 @@ function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add
 /* ===== mini player YouTube (Lofi Girl): parte solo premendo play ===== */
 const YT_LIST = 'UULFSJ4gkVC6NrvII8umztf0Ow'; /* video lunghi del canale, senza Short */
 function ytLoad() {
-  /* aperta come file dal PC, YouTube rifiuta il lettore incorporato: resta il pulsante per il canale */
-  if (location.protocol === 'file:') {
-    const b = document.createElement('button'); b.className = 'soft press'; b.textContent = 'Apri Lofi Girl su YouTube';
-    b.onclick = () => window.open('https://www.youtube.com/playlist?list=' + YT_LIST, '_blank', 'noopener');
-    $('ytBox').replaceChildren(b); return;
-  }
+  /* aperta come file dal PC, YouTube rifiuta il lettore diretto: passa dalla pagina-ponte sul sito */
+  const file = location.protocol === 'file:';
   const fr = document.createElement('iframe');
-  fr.src = 'https://www.youtube-nocookie.com/embed/videoseries?list=' + YT_LIST + '&index=' + Math.floor(Math.random() * 60) + '&playsinline=1&enablejsapi=1';
+  fr.src = file ? 'https://fccowork.it/focus/yt.html'
+    : 'https://www.youtube-nocookie.com/embed/videoseries?list=' + YT_LIST + '&index=' + Math.floor(Math.random() * 60) + '&playsinline=1&enablejsapi=1';
   fr.title = 'Lofi Girl su YouTube'; fr.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   fr.referrerPolicy = 'strict-origin-when-cross-origin';
   $('ytBox').replaceChildren(fr);
 }
 function ytPause() {
   const fr = document.querySelector('#ytBox iframe');
-  if (fr) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), 'https://www.youtube-nocookie.com');
+  if (!fr) return;
+  if (location.protocol === 'file:') fr.contentWindow.postMessage('pause', 'https://fccowork.it');
+  else fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), 'https://www.youtube-nocookie.com');
 }
 ytLoad();
 
