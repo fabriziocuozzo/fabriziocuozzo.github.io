@@ -272,6 +272,56 @@ body.zen .timer{box-shadow:none;background:transparent;justify-content:center;ga
 body.zen .zenx{display:block;height:44px;padding:0 22px;border-radius:22px;background:var(--surf);font-size:13px;font-weight:700;color:var(--txt2)}
 
 
+/* ===== riquadri: 4 bassi in alto, sotto Suoni, YouTube e Link in orizzontale ===== */
+.wid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:12px}
+.dnd,.water,.eye,button.breath{justify-content:center;gap:6px;padding:8px 10px;min-height:104px}
+.ctl{display:flex;gap:8px;align-items:center;justify-content:center;width:100%}
+.dnd .ctl select{flex:1;min-width:0;max-width:120px}
+.dnd .ctl .sw{flex:none;width:58px}
+.eye .sw{max-width:90px}
+.eye .count{font-size:18px;margin-right:4px}
+.water select,.water .done{height:30px}
+button.breath{display:grid;grid-template-columns:auto auto;align-content:center;justify-content:center;column-gap:10px;row-gap:2px}
+button.breath .well{grid-column:1;grid-row:1 / 3;width:44px;height:44px}
+button.breath .a{grid-column:2;font-size:13px}
+button.breath .a.b{font-size:13px}
+.orb{width:22px;height:22px}
+.amb,.yt,.links{grid-column:1 / -1;border-radius:24px;background:var(--surf);min-width:0;min-height:0}
+.amb{padding:8px 12px;gap:6px;align-items:stretch;justify-content:center}
+.amb .line{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.amb .line .sub{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
+.amb .mixer{flex:none;max-width:none;width:100%;display:flex;gap:10px;align-items:center}
+.amb .snds{flex:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:30px;gap:8px}
+.amb .snds button{font-size:12px;border-radius:12px}
+.amb .slider{flex:1.3;width:auto;height:20px;min-height:0;margin:0;border-radius:10px;cursor:ew-resize}
+.amb .slider i{left:3px;top:3px;bottom:3px;right:auto;height:auto;min-height:0;min-width:8px;max-width:calc(100% - 6px);max-height:none;border-radius:8px;background:linear-gradient(90deg,var(--accento-chiaro),var(--accento))}
+.yt{padding:6px;display:flex;align-items:center;justify-content:center;height:212px}
+.yt iframe{width:100%;height:100%;min-height:200px;border:0;border-radius:18px;background:#000}
+.yt button{height:44px;padding:0 20px;border-radius:22px;background:var(--surf);font-size:13px;font-weight:700}
+.links{padding:8px 12px;display:flex;flex-direction:row;align-items:center;gap:10px}
+.links .head2{flex:none;display:flex;flex-direction:column;align-items:flex-start}
+.links .head2 b{font-size:13px}
+.links .head2 .edit{padding:0}
+.links .grid{flex:1;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:32px;gap:8px}
+.links a,.links .grid button{min-height:0;border-radius:12px}
+@media (min-width:900px) and (min-height:620px){
+  .wid{grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto minmax(212px,1.8fr) auto;gap:10px}
+  .dnd,.water,.eye,button.breath{min-height:0;padding:4px 8px;gap:4px}
+  .yt{height:auto}
+}
+@media (min-width:900px) and (max-height:760px){
+  .dnd select,.water select,.water .done{height:26px}
+  .dnd .sw,.eye .sw{height:24px}
+  .sw i{width:18px;height:18px}
+  .sw[aria-checked="true"] i{left:calc(100% - 21px)}
+  .dnd b,.water b,.eye b{font-size:12px}
+  button.breath .well{width:36px;height:36px}
+  .amb{padding:6px 12px;gap:4px}
+  .amb .snds{grid-auto-rows:26px}
+  .links{padding:6px 12px}
+  .links .grid{grid-auto-rows:28px}
+}
+
 @media (prefers-reduced-motion: reduce){
   *{transition:none!important}
 }
@@ -338,8 +388,10 @@ body.zen .zenx{display:block;height:44px;padding:0 22px;border-radius:22px;backg
   <section class="wid">
     <div class="dnd raised">
       <div><b>Non disturbare</b><span class="sub" id="dndTxt">disattivato</span></div>
-      <select class="inset" id="dndSel" aria-label="Non disturbare fino a"></select>
-      <button class="sw inset" id="btnDnd" role="switch" aria-checked="false" aria-label="Non disturbare"><i class="soft"></i></button>
+      <div class="ctl">
+        <select class="inset" id="dndSel" aria-label="Non disturbare fino a"></select>
+        <button class="sw inset" id="btnDnd" role="switch" aria-checked="false" aria-label="Non disturbare"><i class="soft"></i></button>
+      </div>
     </div>
 
     <div class="water raised" id="waterCard">
@@ -351,19 +403,18 @@ body.zen .zenx{display:block;height:44px;padding:0 22px;border-radius:22px;backg
     </div>
 
     <div class="eye raised" id="eyeCard">
-      <div><b>Riposo occhi</b><span class="sub">20 · 20 · 20</span></div>
-      <div><span class="count" id="eyeCount" hidden>20</span><span class="sub" id="eyeTxt" aria-live="polite">spento</span></div>
+      <div><b>Riposo occhi</b><span class="count" id="eyeCount" hidden>20</span> <span class="sub" id="eyeTxt" aria-live="polite">spento</span></div>
       <button class="sw inset" id="btnEye" role="switch" aria-checked="false" aria-label="Riposo occhi ogni 20 minuti"><i class="soft"></i></button>
     </div>
 
     <button class="breath raised press" id="btnBreath" aria-label="Esercizio di respirazione 4 7 8">
-      <div class="a"><span>Respira</span><span class="sub">4 · 7 · 8</span></div>
+      <div class="a"><span>Respira 4·7·8</span></div>
       <div class="well inset"><div class="orb" id="orb"></div></div>
       <div class="a b"><span id="bPhase">Tocca</span><span class="sub" id="bCycle">6 cicli</span></div>
     </button>
 
     <div class="amb raised">
-      <div><b>Suoni</b><span class="sub"><span id="sndName">spento</span> · <span id="ambPct">64%</span></span><button class="edit" id="btnNext" aria-label="Brano successivo" style="visibility:hidden">Avanti ›</button></div>
+      <div class="line"><b>Suoni</b><span class="sub"><span id="sndName">spento</span> · <span id="ambPct">64%</span></span><button class="edit" id="btnNext" aria-label="Brano successivo" style="visibility:hidden">Avanti ›</button></div>
       <div class="mixer">
         <div class="snds" role="group" aria-label="Scegli il suono">
           <button class="soft" data-snd="lofi" aria-pressed="false">Lo-Fi</button>
@@ -371,12 +422,14 @@ body.zen .zenx{display:block;height:44px;padding:0 22px;border-radius:22px;backg
           <button class="soft" data-snd="pioggia" aria-pressed="false">Pioggia</button>
           <button class="soft" data-snd="mare" aria-pressed="false">Mare</button>
         </div>
-        <div class="slider inset" id="btnAmb" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64" aria-label="Volume dei suoni"><i id="ambBar"></i></div>
+        <div class="slider inset" id="btnAmb" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64" aria-label="Volume dei suoni"><i id="ambBar"></i></div>
       </div>
     </div>
 
+    <div class="yt raised" id="ytBox"></div>
+
     <div class="links raised">
-      <div><b>Link rapidi</b><button class="edit" id="btnLinks">Modifica</button></div>
+      <div class="head2"><b>Link rapidi</b><button class="edit" id="btnLinks">Modifica</button></div>
       <div class="grid" id="linkGrid"></div>
     </div>
   </section>
@@ -421,6 +474,10 @@ body.zen .zenx{display:block;height:44px;padding:0 22px;border-radius:22px;backg
         <button data-theme-pick="auto" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Sistema</button>
       </div>
     </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <span style="font-size:14px;font-weight:600">Apri a schermo intero</span>
+      <button class="sw inset" id="autoFull" role="switch" aria-checked="true" aria-label="Apri a schermo intero" style="width:64px;flex:none"><i class="soft"></i></button>
+    </div>
     <div>
       <h3>I tuoi dati</h3>
       <div class="acts">
@@ -460,7 +517,7 @@ const CIRC = 527.8;
 const PRESETS = [15, 25, 50];
 
 /* ===== stato ===== */
-const defaults = { theme: 'auto', total: 1500, vol: 64, quiet: false, quietUntil: 0, log: [], goal: '', tasks: [], dist: [], waterEvery: 0, waterNext: 0, waterDue: false, ideas: [], links: [], eyeOn: false, eyeNext: 0 };
+const defaults = { theme: 'auto', total: 1500, vol: 64, autoFull: true, quiet: false, quietUntil: 0, log: [], goal: '', tasks: [], dist: [], waterEvery: 0, waterNext: 0, waterDue: false, ideas: [], links: [], eyeOn: false, eyeNext: 0 };
 let S = Object.assign({}, defaults);
 try { Object.assign(S, JSON.parse(localStorage.getItem(CONFIG.chiave) || '{}')); } catch (e) {}
 S.log = Array.isArray(S.log) ? S.log : [];
@@ -535,6 +592,7 @@ function nextLofi() {
 function stopSound() { playing = ''; player.pause(); renderSound(); }
 function startSound(k) {
   playing = k;
+  ytPause();
   if (k === 'lofi') nextLofi();
   player.loop = k !== 'lofi';
   player.src = 'audio/' + (k === 'lofi' ? track[0] : k) + '.mp3'; player.volume = S.vol / 100; renderSound();
@@ -577,7 +635,7 @@ function renderStatic() {
 }
 function renderState() {
   $('ambPct').textContent = S.vol + '%'; $('btnAmb').setAttribute('aria-valuenow', S.vol);
-  $('ambBar').style.height = S.vol + '%';
+  $('ambBar').style.width = S.vol + '%';
   player.volume = S.vol / 100;
   renderDnd();
   $('goalIn').value = S.goal;
@@ -744,10 +802,10 @@ setInterval(() => {
 (function () {
   const el = $('btnAmb');
   const setVol = (v) => { S.vol = Math.min(100, Math.max(0, Math.round(v))); renderState(); player.volume = S.vol / 100; };
-  const fromY = (e) => { const r = el.getBoundingClientRect(); return (r.bottom - 5 - e.clientY) / (r.height - 10) * 100; };
+  const fromX = (e) => { const r = el.getBoundingClientRect(); return (e.clientX - r.left - 4) / (r.width - 8) * 100; };
   let drag = false;
-  el.addEventListener('pointerdown', (e) => { drag = true; try { el.setPointerCapture(e.pointerId); } catch (err) {} el.focus(); setVol(fromY(e)); });
-  el.addEventListener('pointermove', (e) => { if (drag) setVol(fromY(e)); });
+  el.addEventListener('pointerdown', (e) => { drag = true; try { el.setPointerCapture(e.pointerId); } catch (err) {} el.focus(); setVol(fromX(e)); });
+  el.addEventListener('pointermove', (e) => { if (drag) setVol(fromX(e)); });
   const end = () => { if (drag) { drag = false; save(); } };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   el.addEventListener('keydown', (e) => {
@@ -791,12 +849,27 @@ $('linkForm').onsubmit = (e) => {
   if (rows.some((r, i) => r.url.trim() && !S.links[i])) toast('Alcuni indirizzi non sono validi');
 };
 
+/* apertura a schermo intero: il browser lo permette solo dopo un tocco, quindi parte al primo clic */
+function firstClick(e) {
+  if (e.target.closest('a,#btnZen,#btnImport,#btnExport,#autoFull')) return;
+  document.removeEventListener('click', firstClick, true);
+  const d = document.documentElement;
+  if (S.autoFull && !document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => {});
+}
+document.addEventListener('click', firstClick, true);
+$('autoFull').onclick = () => {
+  S.autoFull = !S.autoFull; save(); $('autoFull').setAttribute('aria-checked', String(S.autoFull));
+  if (!S.autoFull && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+};
+$('autoFull').setAttribute('aria-checked', String(S.autoFull));
+
 /* schermo intero */
 function setZen(on) {
   document.body.classList.toggle('zen', on);
+  if (on) ytPause();
   const d = document.documentElement;
   if (on && d.requestFullscreen) d.requestFullscreen().catch(() => {});
-  if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (!on && !S.autoFull && document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
 $('btnZen').onclick = () => setZen(true);
 $('btnZenExit').onclick = () => setZen(false);
@@ -892,6 +965,27 @@ $('fileImport').onchange = (e) => {
 /* ===== notifiche in basso a destra ===== */
 let tt;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* ===== mini player YouTube (Lofi Girl): parte solo premendo play ===== */
+const YT_LIST = 'UULFSJ4gkVC6NrvII8umztf0Ow'; /* video lunghi del canale, senza Short */
+function ytLoad() {
+  /* aperta come file dal PC, YouTube rifiuta il lettore incorporato: resta il pulsante per il canale */
+  if (location.protocol === 'file:') {
+    const b = document.createElement('button'); b.className = 'soft press'; b.textContent = 'Apri Lofi Girl su YouTube';
+    b.onclick = () => window.open('https://www.youtube.com/playlist?list=' + YT_LIST, '_blank', 'noopener');
+    $('ytBox').replaceChildren(b); return;
+  }
+  const fr = document.createElement('iframe');
+  fr.src = 'https://www.youtube-nocookie.com/embed/videoseries?list=' + YT_LIST + '&index=' + Math.floor(Math.random() * 60) + '&playsinline=1&enablejsapi=1';
+  fr.title = 'Lofi Girl su YouTube'; fr.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  fr.referrerPolicy = 'strict-origin-when-cross-origin';
+  $('ytBox').replaceChildren(fr);
+}
+function ytPause() {
+  const fr = document.querySelector('#ytBox iframe');
+  if (fr) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), 'https://www.youtube-nocookie.com');
+}
+ytLoad();
 
 /* ===== avvio ===== */
 applyTheme(); renderStatic(); renderDate(); render();
