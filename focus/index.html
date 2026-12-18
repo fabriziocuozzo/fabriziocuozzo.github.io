@@ -211,11 +211,6 @@ dialog::backdrop{background:var(--overlay)}
 .snds button[aria-pressed="true"]{color:var(--accento-txt);box-shadow:inset 4px 4px 8px var(--sh-d),inset -4px -4px 8px var(--sh-l)}
 
 .amb .edit{font-size:11px;font-weight:700;color:var(--accento-txt);padding:0 8px;line-height:1.5}
-.radio{position:fixed;right:16px;bottom:16px;z-index:20;width:min(360px,calc(100vw - 32px));padding:12px;border-radius:24px;background:var(--surf);box-shadow:8px 8px 18px var(--sh-d),-8px -8px 18px var(--sh-l);display:flex;flex-direction:column;gap:8px}
-.radio[hidden]{display:none}
-.radio header{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700}
-.radio .acts button{min-width:0;height:36px;font-size:13px}
-.radio iframe{width:100%;aspect-ratio:16/9;min-height:200px;border:0;border-radius:14px;background:#000}
 /* ===== PC: tre colonne (timer, liste, riquadri), tutto in una schermata ===== */
 @media (min-width:900px){
   .app{
@@ -370,7 +365,7 @@ body.zen .zenx{display:block;height:44px;padding:0 22px;border-radius:22px;backg
     </button>
 
     <div class="amb raised">
-      <div><b>Suoni</b><span class="sub"><span id="sndName">spento</span> · <span id="ambPct">64%</span></span><button class="edit" id="btnRadio">Radio Lofi Girl</button></div>
+      <div><b>Suoni</b><span class="sub"><span id="sndName">spento</span> · <span id="ambPct">64%</span></span><button class="edit" id="btnNext" aria-label="Brano successivo" style="visibility:hidden">Avanti ›</button></div>
       <div class="mixer">
         <div class="snds" role="group" aria-label="Scegli il suono">
           <button class="soft" data-snd="lofi" aria-pressed="false">Lo-Fi</button>
@@ -436,7 +431,7 @@ body.zen .zenx{display:block;height:44px;padding:0 22px;border-radius:22px;backg
       </div>
       <input type="file" id="fileImport" accept="application/json,.json" hidden>
     </div>
-    <div class="ver">VYRN FOCUS · versione <span id="ver"></span><br>I dati restano su questo dispositivo.<br>Audio: «Chill lofi inspired» di omfgdude (OpenGameArt, CC0); natura, pioggia e mare di Joseph Sardin, BigSoundBank.com (CC0).</div>
+    <div class="ver">VYRN FOCUS · versione <span id="ver"></span><br>I dati restano su questo dispositivo.<br>Audio: lo-fi di omfgdude e TAD (OpenGameArt, CC0); natura, pioggia e mare di Joseph Sardin, BigSoundBank.com (CC0).</div>
   </div>
 </dialog>
 
@@ -457,13 +452,6 @@ body.zen .zenx{display:block;height:44px;padding:0 22px;border-radius:22px;backg
   </form>
 </dialog>
 
-<!-- Radio Lofi Girl: lettore ufficiale di YouTube, caricato solo su richiesta -->
-<aside class="radio" id="radio" aria-label="Radio Lofi Girl" hidden>
-  <header><span>Lofi Girl · YouTube</span><button class="round soft press" id="radioClose" aria-label="Chiudi la radio" style="width:36px;height:36px"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <div id="radioBox"></div>
-  <div class="acts"><button class="soft press" id="radioNext">Un altro a caso</button></div>
-  <span class="sub">Serve internet. YouTube può mostrare pubblicità e usare cookie.</span>
-</aside>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -528,37 +516,34 @@ function beep() {
 
 /* ===== suoni inclusi (cartella audio/) ===== */
 const SOUNDS = { lofi: 'Lo-Fi', natura: 'Natura', pioggia: 'Pioggia', mare: 'Mare' };
-const player = new Audio(); player.loop = true; player.preload = 'none';
-let playing = '';
+/* brani lo-fi: in ordine casuale, uno dopo l'altro */
+const LOFI = [['lofi', 'Chill lofi'], ['lofi-2', 'A cup of tea'], ['lofi-3', 'Cue'], ['lofi-4', 'Bartender'], ['lofi-5', 'Cat caffe'],
+  ['lofi-6', 'Rainy Forest'], ['lofi-7', 'Countryside'], ['lofi-8', 'Oceanside'], ['lofi-9', 'Florist'], ['lofi-10', 'Morning rain']];
+const player = new Audio(); player.preload = 'none';
+let playing = '', queue = [], track = null;
 function renderSound() {
-  $('sndName').textContent = playing ? SOUNDS[playing] : 'spento';
+  $('sndName').textContent = playing === 'lofi' ? track[1] : playing ? SOUNDS[playing] : 'spento';
+  $('btnNext').style.visibility = playing === 'lofi' ? 'visible' : 'hidden';
   document.querySelectorAll('[data-snd]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.snd === playing)));
 }
-function toggleSound(k) {
-  if (playing === k) { playing = ''; player.pause(); renderSound(); return; }
-  radioClose();
-  playing = k; player.src = 'audio/' + k + '.mp3'; player.volume = S.vol / 100; renderSound();
-  player.play().catch((e) => { if (e.name !== 'AbortError' && playing === k) { playing = ''; renderSound(); toast('Suono non disponibile'); } });
+function nextLofi() {
+  if (!queue.length) {
+    queue = LOFI.slice();
+    for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [queue[i], queue[j]] = [queue[j], queue[i]]; }
+    if (track && queue[queue.length - 1] === track) queue.unshift(queue.pop()); /* niente doppione a fine giro */
+  }
+  track = queue.pop();
 }
-
-/* ===== radio Lofi Girl (lettore ufficiale YouTube) ===== */
-const YT_LIST = 'UULFSJ4gkVC6NrvII8umztf0Ow'; /* video lunghi del canale, senza Short */
-function radioLoad() {
-  const fr = document.createElement('iframe');
-  fr.src = 'https://www.youtube-nocookie.com/embed/videoseries?list=' + YT_LIST + '&index=' + Math.floor(Math.random() * 80) + '&autoplay=1&loop=1&playsinline=1';
-  fr.title = 'Lofi Girl su YouTube'; fr.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-  fr.referrerPolicy = 'strict-origin-when-cross-origin';
-  $('radioBox').replaceChildren(fr);
+function stopSound() { playing = ''; player.pause(); renderSound(); }
+function startSound(k) {
+  playing = k;
+  if (k === 'lofi') nextLofi();
+  player.loop = k !== 'lofi';
+  player.src = 'audio/' + (k === 'lofi' ? track[0] : k) + '.mp3'; player.volume = S.vol / 100; renderSound();
+  player.play().catch((e) => { if (e.name !== 'AbortError' && playing === k) { stopSound(); toast('Suono non disponibile'); } });
 }
-function radioClose() { $('radioBox').replaceChildren(); $('radio').hidden = true; }
-$('btnRadio').onclick = () => {
-  if (playing) toggleSound(playing);
-  /* aperta come file dal PC, YouTube rifiuta il lettore incorporato: si apre il canale */
-  if (location.protocol === 'file:') { window.open('https://www.youtube.com/playlist?list=' + YT_LIST, '_blank', 'noopener'); return; }
-  $('radio').hidden = false; radioLoad();
-};
-$('radioClose').onclick = radioClose;
-$('radioNext').onclick = radioLoad;
+function toggleSound(k) { if (playing === k) stopSound(); else startSound(k); }
+player.onended = () => { if (playing === 'lofi') startSound('lofi'); };
 
 /* ===== disegno ===== */
 function modeName(total) { const m = total / 60; return m <= 15 ? 'BREVE' : m <= 30 ? 'FOCUS' : 'PROFONDO'; }
@@ -805,6 +790,7 @@ $('btnZenExit').onclick = () => setZen(false);
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('zen'); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('zen')) setZen(false); });
 document.querySelectorAll('[data-snd]').forEach((b) => b.onclick = () => toggleSound(b.dataset.snd));
+$('btnNext').onclick = () => startSound('lofi');
 $('btnDnd').onclick = () => { S.dnd = !S.dnd; save(); renderState(); };
 $('btnMute').onclick = () => { S.muted = !S.muted; save(); renderState(); };
 
