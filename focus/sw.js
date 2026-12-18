@@ -1,5 +1,5 @@
 /* VYRN FOCUS - service worker: rete prima, copia locale come riserva (uso senza connessione) */
-var CACHE = 'focus-v1.0';
+var CACHE = 'focus-v1.0-3';
 var ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 
 self.addEventListener('install', function (e) {
@@ -12,6 +12,7 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
+  if (/\.mp3$/.test(new URL(e.request.url).pathname)) return; // audio: lo gestisce il browser (richieste a pezzi)
   e.respondWith(
     fetch(e.request).then(function (r) {
       if (r.ok) { var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }); }
